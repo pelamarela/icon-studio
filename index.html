@@ -1,0 +1,1450 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>icon studio</title><meta name="description" content="Make custom macOS folder and app icons and download them as .icns."><style>@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");:root{--paper:#F7F6F5;--white:#fff;--ink:#111;--line:#e3e1de;--line-ink:#d4d2cf;--grey-500:#666;--grey-400:#aaa;--grey-700:#333;--border-strong:#111;--peach-soft:#fdf1ea;--font-sans:Poppins,system-ui,sans-serif;--font-display:Poppins,system-ui,sans-serif;--font-mono:ui-monospace,monospace}
+    html, body { margin: 0; padding: 0; height: 100%; }
+    * { box-sizing: border-box; }
+    button { font-family: inherit; }
+    input[type="range"] { accent-color: #000000; margin: 0; }
+    .app { height: 100vh; overflow: hidden; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font-family: var(--font-sans); }
+    .top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: var(--white); border-bottom: 1px solid var(--line); }
+        .top h1 { padding: 0; font-family: var(--font-display); font-weight: 700; font-size: 22px; margin: 0; }
+    .body { flex: 1; min-height: 0; width: 100%; padding: 16px 20px; display: flex; gap: 18px; align-items: stretch; }
+    .left { flex: none; width: clamp(300px, 32vw, 460px); min-height: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--white); border: 1px solid var(--line); border-radius: 16px; }
+    .right { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 0 2px 2px 0; display: flex; flex-direction: column; gap: 12px; }
+    @media (max-width: 760px) {
+      .app { height: auto; overflow: visible; }
+      .body { flex-direction: column; padding: 12px; align-items: stretch; }
+      .right { overflow: visible; }
+      .left { width: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; }
+      .left > * { flex: 1 1 240px; }
+      .pv { max-width: 200px !important; height: 200px !important; flex: none !important; }
+      .left { width: auto !important; }
+      .ladder { display: none !important; }
+    }
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
+    .ttl { font-family: var(--font-display); font-weight: 700; font-size: 15px; margin: 0; }
+    .val { font-family: var(--font-mono); font-size: 12px; color: var(--grey-500); }
+    .lbl { font-size: 13px; color: var(--grey-500); }
+    .hint { font-size: 12px; line-height: 1.55; color: var(--grey-500); margin: 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seg.kind { align-self: flex-start; padding: 3px; }
+    .seg.kind button { padding: 6px 20px; font-size: 14px; }
+    .sel { cursor: pointer; flex: 1; }
+    .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); padding: 0 4px; }
+    .tabs button { background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 6px 2px 10px; font-size: 14px; font-weight: 600; color: var(--grey-500); cursor: pointer; }
+    .tabs button.on { color: var(--ink); border-bottom-color: #111; }
+    .look { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; text-align: left; cursor: pointer; width: 100%; font-family: inherit; color: var(--ink); }
+    .look .lt { display: flex; flex-direction: column; gap: 2px; }
+    .look .lt b { font-family: var(--font-display); font-size: 15px; }
+    .tg { flex: none; width: 44px; height: 26px; border-radius: 999px; background: var(--grey-400); position: relative; transition: background .15s; }
+    .tg i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+    .look.on .tg { background: #000; }
+    .look.on .tg i { left: 21px; }
+    .seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line-ink); border-radius: 999px; background: var(--paper); width: fit-content; }
+    .seg button { padding: 5px 14px; border: none; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; background: transparent; color: var(--grey-500); }
+    .seg button.on { background: #000; color: #F7F6F5; }
+    .sw { width: 22px; height: 22px; border-radius: 999px; border: 1px solid rgba(0,0,0,.2); cursor: pointer; padding: 0; }
+    .sw.on { box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px #111; }
+    .sq { width: 22px; height: 22px; border-radius: 7px; border: 1px solid rgba(0,0,0,.2); padding: 0; cursor: pointer; background: none; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+    .tile { display: block; padding: 3px; border: none; border-radius: 10px; background: transparent; cursor: pointer; }
+    .tile:hover { background: var(--paper); }
+    .tile.on { box-shadow: 0 0 0 2px #111; }
+    .tile canvas { width: 100%; height: auto; display: block; aspect-ratio: 160 / 132; }
+    .btn { display: flex; align-items: center; justify-content: center; padding: 11px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--ink); background: var(--white); color: var(--ink); }
+    .btn:hover { background: var(--peach-soft); }
+    .btn.primary { background: var(--ink); color: var(--paper); }
+    .btn.primary:hover { background: var(--grey-700); }
+    .pill { padding: 6px 15px; border-radius: 999px; border: 1px solid var(--line-ink); background: var(--white); font-size: 13px; cursor: pointer; color: var(--ink); }
+    .pill:hover { background: var(--peach-soft); }
+    .inp { width: 100%; padding: 9px 12px; font-size: 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--paper); outline: none; color: var(--ink); min-width: 0; }
+    .rng { display: flex; align-items: center; gap: 12px; }
+    input[type="range"] { height: 20px; }
+    .rng input[type="range"] { flex: 1; min-width: 0; }
+    .rng .lbl { min-width: 100px; }
+    .rng .val { min-width: 42px; text-align: right; }
+    .emo { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line-ink); background: var(--paper); cursor: pointer; font-size: 16px; padding: 0; line-height: 1; }
+    .emo.on { box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px #111; }
+    .drop { display: flex; align-items: center; justify-content: center; padding: 16px; border: 1.5px dashed var(--grey-400); border-radius: 10px; font-size: 13px; color: var(--grey-500); cursor: pointer; background: var(--paper); }
+    .drop:hover { background: var(--peach-soft); border-color: var(--ink); color: var(--ink); }
+    .kbd { font-family: var(--font-mono); font-size: 11px; padding: 0 5px; border: 1px solid var(--line-ink); border-radius: 4px; background: var(--paper); }
+  </style><script src="premades.js"></script></head><body><div id="root"></div><script id="tpl" type="text/plain"><div class="app">
+
+  <header class="top">
+    <h1>icon studio</h1>
+  </header>
+
+  <div class="body">
+
+    <!-- ============ LEFT: fixed preview + export ============ -->
+    <aside class="left">
+      <div style="position: relative; border-radius: 16px; border: 1px solid var(--line); background-color: {{ boardBg }}; background-image: {{ boardDots }}; background-size: 18px 18px; flex: 1; min-height: 0; padding: 46px 14px 14px; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+        <div class="seg" style="position: absolute; top: 10px; right: 10px;">
+          <button class="{{ lightCls }}" onClick="{{ setLight }}">light</button>
+          <button class="{{ darkCls }}" onClick="{{ setDark }}">dark</button>
+        </div>
+        <canvas class="pv" data-id="main" width="1024" height="1024" ref="{{ regCanvas }}" style="width: 100%; flex: 1; min-height: 0; object-fit: contain;"></canvas>
+        <div class="ladder" style="display: flex; align-items: flex-end; gap: 18px;">
+          <canvas data-id="s128" width="256" height="256" ref="{{ regCanvas }}" style="width: 72px; height: 72px;"></canvas>
+          <canvas data-id="s64" width="128" height="128" ref="{{ regCanvas }}" style="width: 48px; height: 48px;"></canvas>
+          <canvas data-id="s32" width="64" height="64" ref="{{ regCanvas }}" style="width: 34px; height: 34px;"></canvas>
+          <canvas data-id="s16" width="32" height="32" ref="{{ regCanvas }}" style="width: 20px; height: 20px;"></canvas>
+        </div>
+        <div class="row" style="justify-content: center; gap: 6px;">
+          <button class="pill" onClick="{{ surprise }}">surprise me</button>
+          <button class="pill" onClick="{{ resetAll }}">reset</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <input class="inp" value="{{ fileName }}" onChange="{{ onFileName }}" style="font-family: var(--font-mono);">
+          <span class="val">.icns</span>
+        </div>
+        <button class="btn primary" onClick="{{ exportIcns }}">download .icns</button>
+        <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+          <p class="hint" style="color: var(--ink);">{{ toast }}</p>
+        </sc-if>
+      </div>
+      <p class="hint" style="margin: 0;">to apply: select {{ applyTarget }} in Finder, <span class="kbd">⌘I</span>, drag the .icns onto the small icon top left.</p>
+    </aside>
+
+    <!-- ============ RIGHT: controls (scrolls) ============ -->
+    <main class="right">
+
+      <div class="seg kind" style="justify-content: center; width: 100%">
+        <button class="{{ folderTabCls }}" onClick="{{ setKindFolder }}" style="width: 100%">folder</button>
+        <button class="{{ appTabCls }}" onClick="{{ setKindApp }}" style="width: 100%">app icon</button>
+      </div>
+
+      <sc-if value="{{ isApp }}" hint-placeholder-val="{{ false }}">
+        <div class="tabs"><button class="on">make your own</button></div>
+      </sc-if>
+      <sc-if value="{{ isFolder }}" hint-placeholder-val="{{ true }}">
+        <div class="tabs" style="justify-content: center">
+          <button class="{{ modeCustomCls }}" onClick="{{ setModeCustom }}">custom</button><button class="{{ modePremadeCls }}" onClick="{{ setModePremade }}">premade looks</button>
+          
+        </div>
+      </sc-if>
+
+      <!-- ---------- FOLDER ---------- -->
+      <sc-if value="{{ isFolder }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ fIsPremade }}" hint-placeholder-val="{{ true }}">
+          <section class="card">
+            <div class="tiles" style="grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));">
+              <sc-for list="{{ premades }}" as="m" hint-placeholder-count="12">
+                <button class="{{ m.cls }}" title="{{ m.name }}" onClick="{{ m.on }}"><canvas data-id="{{ m.cid }}" width="160" height="132" ref="{{ regCanvas }}"></canvas></button>
+              </sc-for>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{ fIsCustom }}" hint-placeholder-val="{{ false }}">
+        <section class="card">
+          <div class="hd"><h2 class="ttl">colour</h2></div>
+          <div class="row">
+            <sc-for list="{{ fSwatches }}" as="s" hint-placeholder-count="17">
+              <button class="{{ s.cls }}" title="{{ s.color }}" onClick="{{ s.on }}" style="background: {{ s.color }};"></button>
+            </sc-for>
+            <input class="sq" type="color" value="{{ fColor }}" onChange="{{ onFColor }}" title="custom colour">
+          </div>
+          <div class="rng"><span class="lbl">tab colour</span>
+            <div class="row" style="gap: 6px; flex: 1;">
+              <div class="seg">
+                <button class="{{ backAutoCls }}" onClick="{{ fBackAuto }}">auto</button>
+                <button class="{{ backCustomCls }}" onClick="{{ fBackCustom }}">custom</button>
+              </div>
+              <sc-if value="{{ fBackIsCustom }}" hint-placeholder-val="{{ false }}">
+                <input class="sq" type="color" value="{{ fBackHex }}" onChange="{{ onFBack }}" title="tab colour">
+              </sc-if>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="hd"><h2 class="ttl">pattern</h2></div>
+          <div class="tiles">
+            <sc-for list="{{ patterns }}" as="p" hint-placeholder-count="14">
+              <button class="{{ p.cls }}" title="{{ p.label }}" onClick="{{ p.on }}"><canvas data-id="{{ p.cid }}" width="160" height="132" ref="{{ regCanvas }}"></canvas></button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ hasPattern }}" hint-placeholder-val="{{ false }}">
+            <div class="rng"><span class="lbl">pattern colour</span>
+              <div class="row" style="gap: 6px; flex: 1;">
+                <sc-for list="{{ pcSwatches }}" as="s" hint-placeholder-count="8">
+                  <button class="{{ s.cls }}" title="{{ s.color }}" onClick="{{ s.on }}" style="background: {{ s.color }}; width: 22px; height: 22px;"></button>
+                </sc-for>
+                <input class="sq" type="color" value="{{ fPc }}" onChange="{{ onFPc }}" title="pattern colour" style="width: 22px; height: 22px;">
+              </div>
+            </div>
+            <div class="rng"><span class="lbl">size</span><input type="range" min="0.5" max="2" step="0.01" value="{{ fScale }}" onChange="{{ onFScale }}"><span class="val">{{ fScalePct }}</span></div>
+          </sc-if>
+        </section>
+
+        <section class="card">
+          <div class="hd"><h2 class="ttl">artwork</h2>
+            <div class="seg">
+              <button class="{{ stNoneCls }}" onClick="{{ setFNone }}">none</button>
+              <button class="{{ stEmojiCls }}" onClick="{{ setFEmoji }}">emoji / text</button>
+              <button class="{{ stImageCls }}" onClick="{{ setFImage }}">image</button>
+            </div>
+          </div>
+
+          <sc-if value="{{ fIsEmoji }}" hint-placeholder-val="{{ true }}">
+            <input class="inp" value="{{ fGlyphInput }}" onChange="{{ onFGlyph }}" placeholder="type a letter, word or emoji">
+            <div class="rng"><span class="lbl">size</span><input type="range" min="0.2" max="0.9" step="0.01" value="{{ fGlyphScale }}" onChange="{{ onFGlyphScale }}"><span class="val">{{ fGlyphScalePct }}</span></div>
+            <sc-if value="{{ fIsText }}" hint-placeholder-val="{{ false }}">
+              <div class="rng"><span class="lbl">text colour</span>
+                <div class="row" style="gap: 6px; flex: 1;">
+                  <sc-for list="{{ fTextColors }}" as="s" hint-placeholder-count="4">
+                    <button class="{{ s.cls }}" title="{{ s.color }}" onClick="{{ s.on }}" style="background: {{ s.color }}; width: 22px; height: 22px;"></button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{ fIsImage }}" hint-placeholder-val="{{ false }}">
+            <input type="file" accept="image/*" id="pm-icon-file-f" onChange="{{ onFFile }}" style="display: none;">
+            <label for="pm-icon-file-f" class="drop">{{ fImageLabel }}</label>
+            <sc-if value="{{ fHasImage }}" hint-placeholder-val="{{ false }}">
+              <div class="rng"><span class="lbl">size</span><input type="range" min="0.3" max="1.6" step="0.01" value="{{ fImgScale }}" onChange="{{ onFImgScale }}"><span class="val">{{ fImgScalePct }}</span></div>
+            </sc-if>
+          </sc-if>
+        </section>
+        </sc-if>
+      </sc-if>
+
+      <!-- ---------- APP ICON ---------- -->
+      <sc-if value="{{ isApp }}" hint-placeholder-val="{{ false }}">
+
+        <section class="card">
+          <div class="hd"><h2 class="ttl">colour</h2></div>
+          <div class="row">
+            <sc-for list="{{ swatches }}" as="s" hint-placeholder-count="8">
+              <button class="{{ s.cls }}" title="{{ s.color }}" onClick="{{ s.on }}" style="background: {{ s.color }};"></button>
+            </sc-for>
+            <input class="sq" type="color" value="{{ tint }}" onChange="{{ onTint }}" title="custom colour">
+          </div>
+          <div class="rng"><span class="lbl">hue shift</span><input type="range" min="-180" max="180" step="1" value="{{ hueShift }}" onChange="{{ onHueShift }}"><span class="val">{{ hueShiftLbl }}</span></div>
+        </section>
+
+        <section class="card">
+          <div class="hd"><h2 class="ttl">finish</h2></div>
+          <div class="rng"><span class="lbl">glass</span><input type="range" min="0" max="1" step="0.01" value="{{ glassOpacity }}" onChange="{{ onGlassOpacity }}"><span class="val">{{ glassOpacityLbl }}</span></div>
+          <div class="rng"><span class="lbl">roundness</span><input type="range" min="0.5" max="1.39" step="0.01" value="{{ edgeRoundness }}" onChange="{{ onEdgeRoundness }}"><span class="val">{{ edgeRoundnessLbl }}</span></div>
+        </section>
+
+        <section class="card">
+          <div class="hd"><h2 class="ttl">artwork</h2>
+            <div class="seg">
+              <button class="{{ srcGlyphCls }}" onClick="{{ setSrcGlyph }}">emoji / text</button>
+              <button class="{{ srcAbstractCls }}" onClick="{{ setSrcAbstract }}">abstract</button>
+              <button class="{{ srcImageCls }}" onClick="{{ setSrcImage }}">image</button>
+            </div>
+          </div>
+
+          <sc-if value="{{ isGlyphMode }}" hint-placeholder-val="{{ true }}">
+            <input class="inp" value="{{ glyph }}" onChange="{{ onGlyph }}" placeholder="type a letter, word or emoji">
+            <div class="rng"><span class="lbl">size</span><input type="range" min="0.2" max="0.9" step="0.01" value="{{ glyphScale }}" onChange="{{ onGlyphScale }}"><span class="val">{{ glyphScalePct }}</span></div>
+            <div class="rng"><span class="lbl">text colour</span>
+              <div class="row" style="gap: 6px; flex: 1;">
+                <sc-for list="{{ glyphColors }}" as="s" hint-placeholder-count="3">
+                  <button class="{{ s.cls }}" title="{{ s.color }}" onClick="{{ s.on }}" style="background: {{ s.color }}; width: 22px; height: 22px;"></button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isAbstractMode }}" hint-placeholder-val="{{ false }}">
+            <div class="rng"><span class="lbl">shapes</span><input type="range" min="3" max="9" step="1" value="{{ abstractCount }}" onChange="{{ onAbstractCount }}"><span class="val">{{ abstractCount }}</span></div>
+            <div class="rng"><span class="lbl">softness</span><input type="range" min="0" max="1" step="0.01" value="{{ softness }}" onChange="{{ onSoftness }}"><span class="val">{{ softnessLbl }}</span></div>
+            <div class="row"><button class="btn" onClick="{{ shuffle }}" style="padding: 5px 12px; font-size: 12px;">shuffle ↻</button></div>
+          </sc-if>
+
+          <sc-if value="{{ isImageMode }}" hint-placeholder-val="{{ false }}">
+            <input type="file" accept="image/*" id="pm-icon-file" onChange="{{ onFile }}" style="display: none;">
+            <label for="pm-icon-file" class="drop">{{ imageLabel }}</label>
+            <sc-if value="{{ hasImage }}" hint-placeholder-val="{{ false }}">
+              <div class="rng"><span class="lbl">size</span><input type="range" min="0.5" max="2" step="0.01" value="{{ imgScale }}" onChange="{{ onImgScale }}"><span class="val">{{ imgScalePct }}</span></div>
+            </sc-if>
+          </sc-if>
+        </section>
+      </sc-if>
+
+    </main>
+  </div>
+</div>
+</script><script>
+class DCLogic{ constructor(){} setState(p){ Object.assign(this.state,p); this._r(); } }
+
+class Component extends DCLogic {
+  state = {
+    kind: 'folder', fileName: 'folder-icon', dark: false, toast: '',
+    // ---- app icon
+    appSource: 'glyph', glyph: '🌂', glyphScale: 0.5, glyphColor: '#FFFFFF',
+    tint: '#007AFF', hasImage: false, hueShift: -6, glassOpacity: 0.68, edgeRoundness: 1, imgScale: 1,
+    seed: 7, abstractCount: 5, softness: 0.6,
+    // ---- folder
+    fColor: '#F2CCDA', fBack: null, fPattern: 'none', fPc: '#DFBA52', fPc2: null, fPcs: null, fScale: 1,
+    fStickerMode: 'none', fGlyph: '', fGlyphScale: 0.5, fGlyphColor: '#FFFFFF',
+    fHasImage: false, fImgScale: 1, premade: 'heart', fMode: 'custom'
+  };
+
+  premImg(id) {
+    this._pi = this._pi || {};
+    if (!this._pi[id]) {
+      const im = new Image();
+      im.onload = () => { this._tc = {}; this.redraw(); };
+      im.src = (window.PREMADE_IMGS || {})[id] || '';
+      this._pi[id] = im;
+    }
+    const im = this._pi[id];
+    return im.complete && im.naturalWidth ? im : null;
+  }
+
+  // premade looks: the exact artwork fills only the front panel of the Apple-shaped folder
+  premCfg(id) {
+    this._pc = this._pc || {};
+    if (this._pc[id]) return this._pc[id];
+    const im = this.premImg(id);
+    if (!im) return null;
+    const W = im.naturalWidth, H = im.naturalHeight;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, W, H).data;
+    let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for (let y = 0; y < H; y += 2) for (let xx = 0; xx < W; xx += 2) {
+      if (d[(y * W + xx) * 4 + 3] > 200) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 <= x0) { x0 = 0; y0 = 0; x1 = W; y1 = H; }
+    const bw = x1 - x0, bh = y1 - y0;
+    const sx = x0 + bw * 0.07, sy = y0 + bh * 0.33, sw = bw * 0.86, sh = bh * 0.60;
+    const t = document.createElement('canvas'); t.width = Math.round(sw); t.height = Math.round(sh);
+    t.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, t.width, t.height);
+    // back colour: sample the tab area of the original
+    let r = 0, gg = 0, b2 = 0, n = 0;
+    for (let yy = Math.round(y0 + bh * 0.05); yy < y0 + bh * 0.14; yy += 2) for (let xx = Math.round(x0 + bw * 0.08); xx < x0 + bw * 0.28; xx += 2) {
+      const i = (yy * W + xx) * 4;
+      if (d[i + 3] > 200) { r += d[i]; gg += d[i + 1]; b2 += d[i + 2]; n++; }
+    }
+    let back = null;
+    if (n > 20) back = '#' + [r, gg, b2].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('');
+    const cfg = { front: '#cccccc', back, tex: t, pattern: 'none', pc: '#000', scale: 1, sticker: '', gs: 0.5, noFrost: true };
+    this._pc[id] = cfg;
+    return cfg;
+  }
+
+  folderCfg() {
+    const s = this.state;
+    return {
+      front: s.fColor, back: s.fBack, pattern: s.fPattern, pc: s.fPc, pc2: s.fPc2, pcs: s.fPcs, scale: s.fScale,
+      sticker: s.fStickerMode === 'emoji' ? s.fGlyph : '',
+      gc: s.fGlyphColor, gs: s.fGlyphScale,
+      img: s.fStickerMode === 'image' ? this.fimg : null, is: s.fImgScale
+    };
+  }
+
+  shade(hex, dl) {
+    const [h, s, l] = this.hsl(hex);
+    return 'hsl(' + h + ' ' + s + '% ' + Math.max(0, Math.min(100, l + dl)) + '%)';
+  }
+
+  heartPath(x, cx, cy, s) {
+    x.beginPath();
+    x.moveTo(cx, cy + s * 0.9);
+    x.bezierCurveTo(cx - s * 1.3, cy + s * 0.1, cx - s * 0.7, cy - s * 0.9, cx, cy - s * 0.3);
+    x.bezierCurveTo(cx + s * 0.7, cy - s * 0.9, cx + s * 1.3, cy + s * 0.1, cx, cy + s * 0.9);
+    x.closePath();
+  }
+
+  starPath(x, cx, cy, R, inner) {
+    const k = inner || 0.45;
+    x.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * k : R;
+      if (i) x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); else x.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+    }
+    x.closePath();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Patterns — drawn inside the front panel (X,Y,W,H). Sizes are fractions of the panel width.
+  // ---------------------------------------------------------------------------
+  drawPattern(x, cfg, X, Y, W, H) {
+    const k = cfg.pattern;
+    if (!k || k === 'none') return;
+    const pc = cfg.pc, pc2 = cfg.pc2, pcs = cfg.pcs, fc = cfg.front;
+    const u = W * (cfg.scale || 1);
+    const rnd = this.rng(11);
+    x.fillStyle = pc; x.strokeStyle = pc;
+    const grid = (sx, sy, fn) => {
+      for (let j = -1; j < Math.ceil(H / sy) + 1; j++) {
+        for (let i = -1; i < Math.ceil(W / sx) + 1; i++) fn(X + (i + (j % 2 ? 0.5 : 0)) * sx, Y + j * sy, i, j);
+      }
+    };
+    const flower = (px, py, r, petals, col, centre) => {
+      x.fillStyle = col;
+      for (let n = 0; n < petals; n++) {
+        const a = n * Math.PI * 2 / petals;
+        x.beginPath(); x.arc(px + Math.cos(a) * r, py + Math.sin(a) * r, r * 0.62, 0, 7); x.fill();
+      }
+      x.beginPath(); x.arc(px, py, r * 0.9, 0, 7); x.fill();
+      x.fillStyle = centre; x.beginPath(); x.arc(px, py, r * 0.42, 0, 7); x.fill();
+    };
+
+    if (k === 'bigdots') {
+      grid(0.29 * u, 0.26 * u, (px, py) => { x.beginPath(); x.arc(px, py, 0.1 * u, 0, 7); x.fill(); });
+    } else if (k === 'dots') {
+      grid(0.085 * u, 0.07 * u, (px, py) => { x.beginPath(); x.arc(px, py, 0.022 * u, 0, 7); x.fill(); });
+    } else if (k === 'hearts') {
+      grid(0.2 * u, 0.17 * u, (px, py) => { this.heartPath(x, px, py, 0.037 * u); x.fill(); });
+    } else if (k === 'stars') {
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) {
+        this.starPath(x, X + (i + 0.2 + 0.6 * rnd()) * W / 5, Y + (j + 0.2 + 0.6 * rnd()) * H / 4, u * (0.017 + rnd() * 0.016)); x.fill();
+      }
+    } else if (k === 'vstripes') {
+      for (let px = X + 0.012 * u; px < X + W; px += 0.105 * u) x.fillRect(px, Y, 0.052 * u, H);
+    } else if (k === 'hstripes') {
+      const per = H / 3.6;
+      for (let py = Y; py < Y + H; py += per) x.fillRect(X, py, W, per * 0.5);
+    } else if (k === 'checker' || k === 'bigchecker') {
+      const sq = (k === 'checker' ? 0.143 : 0.105) * u;
+      for (let j = 0; j < H / sq + 1; j++) for (let i = 0; i < W / sq + 1; i++) {
+        if ((i + j) % 2 === 0) x.fillRect(X + i * sq, Y + j * sq, sq + 0.5, sq + 0.5);
+      }
+    } else if (k === 'waves') {
+      x.lineWidth = 0.028 * u; x.lineCap = 'round';
+      const rowH = H / 3.2, wl = 0.24 * u, amp = 0.038 * u;
+      for (let j = 0; j < 4; j++) {
+        x.beginPath();
+        for (let px = -wl; px <= W + wl; px += wl / 16) {
+          const py = Y + (j - 0.1) * rowH + Math.sin(px / wl * Math.PI * 2) * amp;
+          if (px <= -wl) x.moveTo(X + px, py); else x.lineTo(X + px, py);
+        }
+        x.stroke();
+      }
+    } else if (k === 'zigzag') {
+      x.lineWidth = 0.013 * u; x.lineJoin = 'round'; x.lineCap = 'round';
+      const rowH = H / 4.4, wl = 0.1 * u, amp = 0.028 * u;
+      for (let j = 0; j < 6; j++) {
+        x.beginPath();
+        for (let n = -1; n * wl / 2 <= W + wl; n++) {
+          const px = X + n * wl / 2, py = Y + (j - 0.2) * rowH + (n % 2 ? amp : -amp);
+          if (n === -1) x.moveTo(px, py); else x.lineTo(px, py);
+        }
+        x.stroke();
+      }
+    } else if (k === 'diamonds' || k === 'harlequin') {
+      if (k === 'diamonds') {
+        const pw = 0.12 * u, ph = 0.22 * u;
+        for (let j = -2; j < H / ph + 3; j += 2) for (let i = -2; i < W / pw + 3; i += 2) {
+          const cx = X + i * pw, cy = Y + j * ph;
+          x.beginPath(); x.moveTo(cx, cy - ph); x.lineTo(cx + pw, cy); x.lineTo(cx, cy + ph); x.lineTo(cx - pw, cy); x.closePath(); x.fill();
+        }
+      } else {
+        grid(0.19 * u, 0.15 * u, (cx, cy, i, j) => {
+          x.fillStyle = pcs[(((i + 40) + j * 2 + 40) % pcs.length + pcs.length) % pcs.length];
+          x.beginPath(); x.moveTo(cx, cy - 0.085 * u); x.lineTo(cx + 0.07 * u, cy); x.lineTo(cx, cy + 0.085 * u); x.lineTo(cx - 0.07 * u, cy); x.closePath(); x.fill();
+        });
+      }
+    } else if (k === 'flowers') {
+      grid(0.3 * u, 0.27 * u, (px, py) => flower(px, py, 0.04 * u, 8, pc, fc));
+    } else if (k === 'confetti') {
+      const big = pcs ? 2.2 : 1;
+      for (let i = 0; i < (pcs ? 90 : 170); i++) {
+        x.fillStyle = pcs ? pcs[(rnd() * pcs.length) | 0] : pc;
+        x.beginPath();
+        x.ellipse(X + rnd() * W, Y + rnd() * H, u * (0.004 + rnd() * 0.009) * big, u * (0.004 + rnd() * 0.009) * big, rnd() * 3, 0, 7);
+        x.fill();
+      }
+    } else if (k === 'cornerstars') {
+      [[0.88, 0.38, 0.1], [0.78, 0.68, 0.058], [0.9, 0.84, 0.075]].forEach(([a, b, r]) => {
+        this.starPath(x, X + a * W, Y + b * H, r * u, 0.5); x.fill();
+      });
+    } else if (k === 'checkflower') {
+      const sq = 0.145 * u;
+      for (let j = 0; j < H / sq + 1; j++) for (let i = 0; i < W / sq + 1; i++) {
+        if ((i + j) % 2) { x.fillStyle = pc; x.fillRect(X + i * sq, Y + j * sq, sq + 0.5, sq + 0.5); }
+      }
+      [[0.1, 0.3], [0.55, 0.62], [0.93, 0.12], [0.3, 0.95], [0.92, 0.9]].forEach(([a, b]) => flower(X + a * W, Y + b * H, 0.05 * u, 5, pc2, pc));
+    } else if (k === 'mushrooms') {
+      grid(0.22 * u, 0.19 * u, (px, py) => {
+        x.fillStyle = '#F6EFD0'; x.fillRect(px - 0.012 * u, py, 0.024 * u, 0.036 * u);
+        x.fillStyle = pc; x.beginPath(); x.ellipse(px, py, 0.06 * u, 0.05 * u, 0, Math.PI, 0); x.closePath(); x.fill();
+        x.fillStyle = '#FFFFFF';
+        x.beginPath(); x.arc(px - 0.02 * u, py - 0.022 * u, 0.008 * u, 0, 7); x.fill();
+        x.beginPath(); x.arc(px + 0.022 * u, py - 0.014 * u, 0.007 * u, 0, 7); x.fill();
+      });
+      x.fillStyle = '#FFFFFF';
+      for (let i = 0; i < 30; i++) { x.beginPath(); x.arc(X + rnd() * W, Y + rnd() * H, 0.004 * u, 0, 7); x.fill(); }
+    } else if (k === 'starsoutline') {
+      grid(0.42 * u, 0.36 * u, (px, py) => {
+        this.starPath(x, px, py, 0.15 * u, 0.5);
+        x.lineJoin = 'round'; x.lineWidth = 0.02 * u; x.strokeStyle = pc; x.stroke();
+        this.starPath(x, px, py, 0.1 * u, 0.5); x.lineWidth = 0.006 * u; x.stroke();
+      });
+    } else if (k === 'bandsstars') {
+      const n = pcs.length, bh = H / n;
+      pcs.forEach((c, b) => {
+        x.fillStyle = c; x.fillRect(X, Y + b * bh, W, bh + 0.5);
+        x.fillStyle = pc;
+        for (let px = X + (b % 2 ? 0.05 : 0.11) * u; px < X + W; px += 0.15 * u) { this.starPath(x, px, Y + (b + 0.5) * bh, Math.min(bh * 0.26, 0.022 * u)); x.fill(); }
+      });
+    } else if (k === 'pixels') {
+      const sq = 0.06 * u;
+      for (let j = 0; j < H / sq + 1; j++) for (let i = 0; i < W / sq + 1; i++) {
+        if (rnd() < 0.5) continue;
+        x.fillStyle = pcs[(rnd() * pcs.length) | 0]; x.fillRect(X + i * sq, Y + j * sq, sq, sq);
+      }
+    } else if (k === 'checkstars') {
+      const sq = 0.17 * u;
+      for (let j = 0; j < H / sq + 1; j++) for (let i = 0; i < W / sq + 1; i++) {
+        if ((i + j) % 2 === 0) {
+          x.fillStyle = pc; x.fillRect(X + i * sq, Y + j * sq, sq + 0.5, sq + 0.5);
+          x.fillStyle = pc2; this.starPath(x, X + (i + 0.5) * sq, Y + (j + 0.5) * sq, sq * 0.36, 0.5); x.fill();
+        }
+      }
+    } else if (k === 'bands2') {
+      const per = H / 6;
+      for (let b = 0; b < 7; b++) if (b % 2 === 0) x.fillRect(X, Y + b * per + per * 0.5, W, per);
+    } else if (k === 'pinstripes') {
+      for (let px = X; px < X + W; px += 0.0625 * u) x.fillRect(px, Y, 0.035 * u, H);
+    } else if (k === 'plaid') {
+      const p = 0.27 * u;
+      x.globalAlpha = 0.5;
+      for (let px = X + 0.04 * u; px < X + W; px += p) x.fillRect(px, Y, 0.1 * u, H);
+      for (let py = Y + 0.04 * u; py < Y + H; py += p) x.fillRect(X, py, W, 0.1 * u);
+      x.globalAlpha = 1; x.fillStyle = pc2;
+      for (let px = X + 0.04 * u + p * 0.5; px < X + W; px += p) x.fillRect(px, Y, 0.009 * u, H);
+      for (let py = Y + 0.04 * u + p * 0.5; py < Y + H; py += p) x.fillRect(X, py, W, 0.009 * u);
+    } else if (k === 'nightsky') {
+      for (let i = 0; i < 26; i++) { this.starPath(x, X + rnd() * W, Y + rnd() * H, u * (0.012 + rnd() * 0.014)); x.fill(); }
+      x.fillStyle = '#FFFFFF';
+      for (let i = 0; i < 40; i++) { x.beginPath(); x.arc(X + rnd() * W, Y + rnd() * H, u * 0.003, 0, 7); x.fill(); }
+    } else if (k === 'polka') {
+      for (let i = -1; i < 7; i++) for (let j = -2; j < 6; j++) {
+        x.beginPath(); x.arc(X + i * 0.207 * u, Y + 0.15 * u + (j + (i % 2 ? 0.5 : 0)) * 0.2125 * u, 0.056 * u, 0, 7); x.fill();
+      }
+    } else if (k === 'hearts2') {
+      [[0.3, 0.08], [0.72, 0.08], [0.04, 0.3], [0.51, 0.3], [0.95, 0.33], [0.28, 0.56], [0.76, 0.56], [0.05, 0.875], [0.52, 0.84], [0.9, 0.9]]
+        .forEach(([a, b]) => { this.heartPath(x, X + a * W, Y + b * H, 0.032 * u); x.fill(); });
+    } else if (k === 'cow') {
+      const g = x.createRadialGradient(X + W * 0.5, Y + H * 0.4, 0, X + W * 0.5, Y + H * 0.4, W * 0.75);
+      g.addColorStop(0, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(214,110,150,.28)');
+      x.fillStyle = g; x.fillRect(X, Y, W, H);
+      [[0.05, 0.26], [0.6, 0.34]].forEach(([a, w], bi) => {
+        const L = [], Rr = [];
+        for (let t = 0; t <= 6; t++) {
+          const yy = Y - H * 0.1 + (t / 6) * H * 1.2;
+          const xl = X + W * a + Math.sin(t * 1.1 + bi * 2) * W * 0.05;
+          L.push([xl, yy]); Rr.push([xl + W * w * (0.8 + rnd() * 0.4), yy]);
+        }
+        this.smoothBlob(x, L.concat(Rr.reverse()));
+        x.fillStyle = '#FBF6EE'; x.fill();
+        for (let s = 0; s < 7; s++) {
+          const sx = X + W * (a + w * rnd()), sy = Y + H * rnd(), sr = W * (0.018 + rnd() * 0.04), pts = [];
+          for (let q = 0; q < 7; q++) { const an = q / 7 * Math.PI * 2; pts.push([sx + Math.cos(an) * sr * (0.6 + rnd() * 0.7), sy + Math.sin(an) * sr * (0.6 + rnd() * 0.7)]); }
+          this.smoothBlob(x, pts);
+          x.fillStyle = s % 4 === 3 ? '#D8B88E' : (s % 2 ? '#3A3A3E' : '#6D6D72'); x.fill();
+        }
+      });
+    } else if (k === 'mosaic') {
+      const sq = 0.026 * u;
+      for (let j = 0; j < H / sq + 1; j++) for (let i = 0; i < W / sq + 1; i++) {
+        const t = 40 + rnd() * 190, t2 = Math.max(10, Math.min(250, t + (rnd() - 0.5) * 150));
+        x.fillStyle = 'rgb(' + t + ',' + t + ',' + t + ')'; x.fillRect(X + i * sq, Y + j * sq, sq + 0.5, sq + 0.5);
+        x.fillStyle = 'rgb(' + t2 + ',' + t2 + ',' + t2 + ')';
+        x.fillRect(X + i * sq + sq * 0.22, Y + j * sq + sq * 0.22, sq * 0.56, sq * 0.56);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // The sticker in the middle of the folder
+  // ---------------------------------------------------------------------------
+  drawSticker(x, cfg, cx, cy, fw, fhh) {
+    x.save();
+    if (cfg.img) {
+      const box = fhh * 0.72 * (cfg.is || 1);
+      const sc = Math.min(box / cfg.img.width, box / cfg.img.height);
+      x.drawImage(cfg.img, cx - cfg.img.width * sc / 2, cy - cfg.img.height * sc / 2, cfg.img.width * sc, cfg.img.height * sc);
+    } else if (cfg.sticker === 'heartface') {
+      const hw = fw * 0.35 * (cfg.gs / 0.5), s = hw / 1.6, hh = s * 1.77, hy = cy + fhh * 0.04;
+      this.heartPath(x, cx, hy, s);
+      x.fillStyle = '#EB3B8C'; x.fill();
+      [-1, 1].forEach(d => {
+        x.fillStyle = '#FFFFFF'; x.beginPath(); x.ellipse(cx + d * hw * 0.23, hy - hh * 0.21, hw * 0.097, hw * 0.105, 0, 0, 7); x.fill();
+        x.fillStyle = '#111111'; x.beginPath(); x.arc(cx + d * hw * 0.23, hy - hh * 0.21, hw * 0.055, 0, 7); x.fill();
+      });
+    } else if (cfg.sticker === 'face') {
+      const sc = cfg.gs / 0.5;
+      x.fillStyle = '#222'; x.strokeStyle = '#222'; x.lineCap = 'round';
+      [-1, 1].forEach(d => { x.beginPath(); x.arc(cx + d * fw * 0.21 * sc, cy - fhh * 0.02, fw * 0.011 * sc, 0, 7); x.fill(); });
+      x.lineWidth = fw * 0.008 * sc;
+      const mx = cx, my = cy + fhh * 0.1, e = fw * 0.011 * sc;
+      x.beginPath(); x.moveTo(mx - e, my - e); x.lineTo(mx + e, my + e); x.moveTo(mx + e, my - e); x.lineTo(mx - e, my + e); x.stroke();
+    } else if (cfg.sticker) {
+      const F = fhh * cfg.gs * 1.25;
+      const font = '600 ' + F + 'px Poppins, "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
+      const bb = this.glyphBounds(cfg.sticker, F, font);
+      x.shadowColor = 'rgba(0,0,0,.22)'; x.shadowBlur = fw * 0.02; x.shadowOffsetY = fw * 0.008;
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font; x.fillStyle = cfg.gc;
+      x.fillText(cfg.sticker, cx + bb.dx, cy + bb.dy);
+    }
+    x.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Folder — the Apple (Big Sur+) folder: rounded tab with a soft S-curve, a
+  // darker back, a front panel with a frosted top edge and a soft shadow.
+  // ---------------------------------------------------------------------------
+  drawFolder(x, W, H, cfg, o) {
+    o = o || {};
+    const m = o.margin == null ? 0.09 : o.margin, RATIO = 0.82;
+    let fw = W * (1 - 2 * m), fh = fw * RATIO;
+    if (fh > H * (1 - 2 * m)) { fh = H * (1 - 2 * m); fw = fh / RATIO; }
+    const fx = (W - fw) / 2, top = (H - fh) / 2 + fh * 0.03, bot = top + fh;
+    const rT = 0.083 * fw, rB = 0.055 * fw, rF = 0.065 * fw;
+    const tabEnd = fx + 0.3 * fw, slopeEnd = fx + 0.39 * fw, bandY = top + 0.1 * fh;
+    const fTop = top + 0.2 * fh, fhh = bot - fTop;
+    const back = cfg.back || this.shade(cfg.front, -11);
+
+    x.save();
+    x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = fw * 0.03; x.shadowOffsetY = fw * 0.014;
+    x.beginPath();
+    x.moveTo(fx + rT, top);
+    x.lineTo(tabEnd, top);
+    x.bezierCurveTo(tabEnd + 0.05 * fw, top, slopeEnd - 0.045 * fw, bandY, slopeEnd, bandY);
+    x.lineTo(fx + fw - rB, bandY);
+    x.arcTo(fx + fw, bandY, fx + fw, bandY + rB, rB);
+    x.lineTo(fx + fw, bot - rF);
+    x.arcTo(fx + fw, bot, fx + fw - rF, bot, rF);
+    x.lineTo(fx + rF, bot);
+    x.arcTo(fx, bot, fx, bot - rF, rF);
+    x.lineTo(fx, top + rT);
+    x.arcTo(fx, top, fx + rT, top, rT);
+    x.closePath();
+    x.fillStyle = back; x.fill();
+    x.restore();
+
+    const front = () => {
+      x.beginPath();
+      x.moveTo(fx + rF, fTop);
+      x.lineTo(fx + fw - rF, fTop);
+      x.arcTo(fx + fw, fTop, fx + fw, fTop + rF, rF);
+      x.lineTo(fx + fw, bot - rF);
+      x.arcTo(fx + fw, bot, fx + fw - rF, bot, rF);
+      x.lineTo(fx + rF, bot);
+      x.arcTo(fx, bot, fx, bot - rF, rF);
+      x.lineTo(fx, fTop + rF);
+      x.arcTo(fx, fTop, fx + rF, fTop, rF);
+      x.closePath();
+    };
+
+    x.save();
+    x.shadowColor = 'rgba(0,0,0,.2)'; x.shadowBlur = fw * 0.018; x.shadowOffsetY = -fw * 0.004;
+    front(); x.fillStyle = cfg.front; x.fill();
+    x.restore();
+
+    x.save(); front(); x.clip();
+    if (cfg.tex) {
+      const tw = cfg.tex.width, th = cfg.tex.height, k = Math.max(fw / tw, fhh / th);
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(cfg.tex, fx + (fw - tw * k) / 2, fTop + (fhh - th * k) / 2, tw * k, th * k);
+    } else this.drawPattern(x, cfg, fx, fTop, fw, fhh);
+    // frosted top edge
+    const gl = x.createLinearGradient(0, fTop, 0, fTop + fhh * 0.3);
+    gl.addColorStop(0, 'rgba(255,255,255,.30)');
+    gl.addColorStop(0.5, 'rgba(255,255,255,.12)');
+    gl.addColorStop(1, 'rgba(255,255,255,0)');
+    if (!cfg.noFrost) { x.fillStyle = gl; x.fillRect(fx, fTop, fw, fhh * 0.3); }
+    // depth like the system folder: bright rim along the top edge, slightly deeper towards the base
+    const dg = x.createLinearGradient(0, fTop, 0, bot);
+    dg.addColorStop(0, 'rgba(255,255,255,.10)');
+    dg.addColorStop(0.45, 'rgba(255,255,255,0)');
+    dg.addColorStop(1, 'rgba(0,0,0,.09)');
+    x.fillStyle = dg; x.fillRect(fx, fTop, fw, fhh);
+    x.fillStyle = 'rgba(255,255,255,.38)'; x.fillRect(fx, fTop, fw, fh * 0.014);
+    x.restore();
+
+    if (!cfg.noFrost) this.drawSticker(x, cfg, fx + fw / 2, fTop + fhh * 0.52, fw, fhh);
+  }
+
+  renderFolder(S) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = S;
+    const x = cv.getContext('2d');
+    if (this.state.fMode === 'premade') {
+      const pc = this.premCfg(this.state.premade);
+      if (pc) this.drawFolder(x, S, S, pc, { margin: 0.05 });
+    } else {
+      this.drawFolder(x, S, S, this.folderCfg(), { margin: 0.05 });
+    }
+    return cv;
+  }
+
+  drawThumbs() {
+    this._tc = this._tc || {};
+    const s = this.state;
+    for (const id in this.cv) {
+      const el = this.cv[id];
+      if (!el || !el.isConnected) continue;
+      let key = '', draw = null;
+      if (id.indexOf('pat-') === 0) {
+        const cfg = { front: s.fColor, back: null, pattern: id.slice(4), pc: '#DFBA52', scale: 1, sticker: '', gs: 0.5 };
+        key = s.fColor;
+        draw = cx => this.drawFolder(cx, el.width, el.height, cfg, { margin: 0.04 });
+      } else if (id === 'pre-custom') {
+        const cc = Object.assign({}, this.folderCfg(), { sticker: '' });
+        key = JSON.stringify(cc);
+        draw = cx => {
+          const w = el.width, h = el.height;
+          this.drawFolder(cx, w, h, cc, { margin: 0.04 });
+          cx.font = '600 ' + Math.round(h * 0.13) + 'px sans-serif';
+          const t = 'your own', tw = cx.measureText(t).width + h * 0.14, ph = h * 0.2, px = (w - tw) / 2, py = h * 0.52;
+          cx.fillStyle = 'rgba(255,255,255,.92)';
+          cx.beginPath(); cx.roundRect(px, py, tw, ph, ph / 2); cx.fill();
+          cx.fillStyle = '#111'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+          cx.fillText(t, w / 2, py + ph / 2 + 1);
+        };
+      } else if (id.indexOf('pre-') === 0) {
+        const pc = this.premCfg(id.slice(4));
+        if (!pc) continue;
+        key = 'p';
+        draw = cx => this.drawFolder(cx, el.width, el.height, pc, { margin: 0.04 });
+      } else continue;
+      const c = this._tc[id];
+      if (c && c.el === el && c.key === key) continue;
+      const cx = el.getContext('2d');
+      cx.clearRect(0, 0, el.width, el.height);
+      try { draw(cx); } catch (err) { console.warn('thumb failed ' + id, err); }
+      this._tc[id] = { el, key };
+    }
+  }
+
+  rng(seed) {
+    let a = (seed >>> 0) || 1;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  smoothBlob(x, pts) {
+    const n = pts.length;
+    x.beginPath();
+    x.moveTo((pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2);
+    for (let i = 0; i < n; i++) {
+      const p1 = pts[i], p2 = pts[(i + 1) % n];
+      x.quadraticCurveTo(p1[0], p1[1], (p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2);
+    }
+    x.closePath();
+  }
+
+  // Which composition families exist — exposed so the count stays in sync.
+  static get ARCHETYPES() { return ['scatter', 'flow', 'duo', 'bloom', 'wave', 'orb', 'rings']; }
+
+  drawAbstract(x, off, shape) {
+    const st = this.state;
+    const rnd = this.rng(Math.imul((st.seed || 1), 2654435761));
+    const [h0, s0, l0] = this.hsl(st.tint);
+    const base = ((h0 + (st.hueShift || 0)) % 360 + 360) % 360;   // tint hue + hue-shift
+    const soft = st.softness ?? 0.6;
+    const n = Math.max(3, Math.round(st.abstractCount || 5));
+    const cx = off + shape / 2, cy = off + shape / 2;
+    const sat = Math.max(24, Math.min(100, s0 * 0.75 + 24));       // driven by tint saturation
+    const ligAdj = (l0 - 55) * 0.5;                               // driven by tint lightness
+    const L = v => Math.max(26, Math.min(84, v + ligAdj));
+
+    // --- colour harmony: pick a scheme so palettes differ shuffle to shuffle ---
+    const schemes = ['mono', 'analogous', 'complementary', 'triad', 'warmcool'];
+    const scheme = schemes[(rnd() * schemes.length) | 0];
+    const jit = rnd() * 40 - 20;
+    const hueAt = t => {
+      let h;
+      if (scheme === 'mono') h = base + (t - 0.5) * 46;
+      else if (scheme === 'analogous') h = base + (t - 0.5) * 96;
+      else if (scheme === 'complementary') h = base + (t < 0.5 ? 0 : 176) + jit * (t - 0.5);
+      else if (scheme === 'triad') h = base + [0, 118, 236][((t * 3) | 0) % 3] + jit * 0.4;
+      else h = base + (t < 0.5 ? -28 : 188);
+      return ((h % 360) + 360) % 360;
+    };
+
+    // --- background wash at a random angle ---
+    const ang = rnd() * Math.PI * 2;
+    const bg = x.createLinearGradient(
+      cx + Math.cos(ang) * shape * 0.6, cy + Math.sin(ang) * shape * 0.6,
+      cx - Math.cos(ang) * shape * 0.6, cy - Math.sin(ang) * shape * 0.6);
+    bg.addColorStop(0, 'hsl(' + hueAt(0.12) + ',' + sat + '%,' + L(56 + rnd() * 12) + '%)');
+    bg.addColorStop(1, 'hsl(' + hueAt(0.88) + ',' + sat + '%,' + L(38 + rnd() * 12) + '%)');
+    x.fillStyle = bg;
+    x.fillRect(off, off, shape, shape);
+
+    // --- helpers -------------------------------------------------------------
+    const fillBlob = (bx, by, br, hue, lig, alpha) => {
+      const k = 6 + ((rnd() * 3) | 0);
+      const a0 = rnd() * Math.PI * 2;
+      const pts = [];
+      for (let j = 0; j < k; j++) {
+        const a = a0 + (j / k) * Math.PI * 2;
+        const rr = br * (0.62 + rnd() * 0.5);
+        pts.push([bx + Math.cos(a) * rr, by + Math.sin(a) * rr]);
+      }
+      this.smoothBlob(x, pts);
+      const inner = 0.05 + (1 - soft) * 0.55;
+      const g = x.createRadialGradient(bx, by, br * inner, bx, by, br * (1 + soft * 0.28));
+      const ll = L(lig);
+      g.addColorStop(0, 'hsla(' + hue + ',' + sat + '%,' + ll + '%,' + alpha + ')');
+      g.addColorStop(1, 'hsla(' + hue + ',' + sat + '%,' + ll + '%,0)');
+      x.fillStyle = g;
+      x.fill();
+    };
+    const ribbon = (pts, w, hue, lig, alpha) => {
+      x.beginPath();
+      x.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+        x.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+      }
+      x.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+      x.lineCap = 'round'; x.lineJoin = 'round';
+      x.strokeStyle = 'hsl(' + hue + ',' + sat + '%,' + L(lig) + '%)';
+      x.globalAlpha = alpha * 0.4; x.lineWidth = w * (1 + soft * 1.3); x.stroke();
+      x.globalAlpha = alpha; x.lineWidth = w; x.stroke();
+      x.globalAlpha = 1;
+    };
+    const ring = (r, w, hue, lig, alpha) => {
+      x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
+      x.strokeStyle = 'hsl(' + hue + ',' + sat + '%,' + L(lig) + '%)';
+      x.globalAlpha = alpha * 0.4; x.lineWidth = w * (1 + soft * 1.3); x.stroke();
+      x.globalAlpha = alpha; x.lineWidth = w; x.stroke();
+      x.globalAlpha = 1;
+    };
+
+    // --- pick a composition family ------------------------------------------
+    const arch = Component.ARCHETYPES[(rnd() * Component.ARCHETYPES.length) | 0];
+
+    if (arch === 'scatter') {
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + rnd() * 0.7;
+        const rad = shape * (0.1 + rnd() * 0.24);
+        fillBlob(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad,
+          shape * (0.16 + rnd() * 0.15), hueAt(i / n), 48 + rnd() * 28, 0.82);
+      }
+    } else if (arch === 'flow') {
+      const nb = 2 + (rnd() > 0.5 ? 1 : 0);
+      for (let b = 0; b < nb; b++) {
+        const y0 = off + shape * (0.2 + rnd() * 0.6);
+        const pts = [];
+        for (let t = 0; t <= 4; t++) {
+          pts.push([off - shape * 0.1 + (shape * 1.2) * (t / 4),
+            y0 + Math.sin(t * 1.3 + b) * shape * (0.12 + rnd() * 0.1)]);
+        }
+        ribbon(pts, shape * (0.16 + rnd() * 0.08), hueAt(b / nb), 52 + rnd() * 22, 0.9);
+      }
+      fillBlob(cx + (rnd() - 0.5) * shape * 0.4, cy + (rnd() - 0.5) * shape * 0.4,
+        shape * 0.22, hueAt(0.9), 62, 0.7);
+    } else if (arch === 'duo') {
+      fillBlob(cx - shape * 0.13, cy - shape * (0.06 + rnd() * 0.12),
+        shape * (0.32 + rnd() * 0.08), hueAt(0.18), 52, 0.9);
+      fillBlob(cx + shape * 0.15, cy + shape * (0.1 + rnd() * 0.1),
+        shape * (0.28 + rnd() * 0.08), hueAt(0.82), 56, 0.88);
+      fillBlob(cx + shape * (rnd() - 0.5) * 0.5, cy + shape * (rnd() - 0.5) * 0.5,
+        shape * 0.14, hueAt(0.5), 70, 0.7);
+    } else if (arch === 'bloom') {
+      const bx = cx + (rnd() - 0.5) * shape * 0.24, by = cy + (rnd() - 0.5) * shape * 0.24;
+      for (let i = n; i >= 1; i--) {
+        fillBlob(bx, by, shape * 0.44 * (i / n), hueAt(i / n), 40 + (i / n) * 34, 0.9);
+      }
+    } else if (arch === 'wave') {
+      const bands = 3 + ((rnd() * 2) | 0);
+      for (let b = 0; b < bands; b++) {
+        const y0 = off + shape * ((b + 0.6) / bands);
+        const amp = shape * (0.05 + rnd() * 0.08), ph = rnd() * 6;
+        const pts = [];
+        for (let t = 0; t <= 5; t++) {
+          pts.push([off - shape * 0.1 + shape * 1.2 * (t / 5), y0 + Math.sin(t + ph) * amp]);
+        }
+        ribbon(pts, shape * (0.13 + rnd() * 0.05), hueAt(b / bands), 48 + b * 6, 0.92);
+      }
+    } else if (arch === 'orb') {
+      fillBlob(cx + (rnd() - 0.5) * shape * 0.3, cy + (rnd() - 0.5) * shape * 0.3,
+        shape * (0.4 + rnd() * 0.08), hueAt(0.3), 50, 0.92);
+      const sats = 2 + ((rnd() * 2) | 0);
+      for (let i = 0; i < sats; i++) {
+        const a = rnd() * Math.PI * 2, rad = shape * (0.28 + rnd() * 0.12);
+        fillBlob(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad,
+          shape * (0.08 + rnd() * 0.08), hueAt(0.85), 68, 0.85);
+      }
+    } else { // rings
+      const rn = Math.max(3, Math.min(n, 6));
+      for (let i = 0; i < rn; i++) {
+        ring(shape * 0.42 * (i + 1) / rn, shape * (0.04 + rnd() * 0.03),
+          hueAt(i / rn), 50 + rnd() * 22, 0.9);
+      }
+      fillBlob(cx, cy, shape * 0.14, hueAt(0.1), 66, 0.8);
+    }
+  }
+
+  // measure the glyph's real pixel bounding box (cached) for true optical centering
+  glyphBounds(glyph, F, font) {
+    const key = glyph + '|' + Math.round(F) + '|' + font;
+    this._gb = this._gb || {};
+    if (this._gb[key]) return this._gb[key];
+    const W = Math.ceil(F * 2.4);
+    const sc = document.createElement('canvas');
+    sc.width = sc.height = W;
+    const sx = sc.getContext('2d', { willReadFrequently: true });
+    sx.textAlign = 'center'; sx.textBaseline = 'middle';
+    sx.font = font;
+    sx.fillStyle = '#fff';
+    sx.fillText(glyph, W / 2, W / 2);
+    const d = sx.getImageData(0, 0, W, W).data;
+    let minX = W, minY = W, maxX = -1, maxY = -1;
+    for (let y = 0; y < W; y++) {
+      for (let xx = 0; xx < W; xx++) {
+        if (d[(y * W + xx) * 4 + 3] > 8) {
+          if (xx < minX) minX = xx;
+          if (xx > maxX) maxX = xx;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    const res = maxX < 0
+      ? { dx: 0, dy: 0 }
+      : { dx: W / 2 - (minX + maxX + 1) / 2, dy: W / 2 - (minY + maxY + 1) / 2 };
+    this._gb[key] = res;
+    return res;
+  }
+
+  componentDidMount() {
+    this.cv = this.cv || {};
+    this.redraw();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.redraw());
+    // self-healing: keep trying until the canvases have paint, then stop
+    let tries = 0;
+    this._boot = setInterval(() => {
+      this.redraw();
+      if (++tries > 20 || this._painted) clearInterval(this._boot);
+    }, 120);
+  }
+  componentWillUnmount() { if (this._boot) clearInterval(this._boot); }
+  componentDidUpdate() { this.redraw(); }
+
+  schedule() { this.redraw(); }
+
+  // Apple continuous-curvature squircle (Figma corner-smoothing construction).
+  // r = corner radius, s = smoothing (0..1); Apple = 0.6.
+  squircle(x, X, Y, w, hgt, r, s) {
+    const t = (Math.PI / 4) * s;                       // 45°·s
+    const p = Math.min((1 + s) * r, Math.min(w, hgt) / 2);
+    r = Math.min(r, p / (1 + s));
+    const th = r * Math.tan(t / 2);
+    const c = th * Math.cos(t), d = th * Math.sin(t);
+    const arcLen = Math.sin((Math.PI / 4) * (1 - s)) * r * Math.SQRT2;
+    const b = (p - arcLen - c - d) / 3, a = 2 * b;
+    const R = X + w, B = Y + hgt;
+    x.beginPath();
+    x.moveTo(X + p, Y);
+    x.lineTo(R - p, Y);
+    x.bezierCurveTo(R - p + a, Y, R - p + a + b, Y, R - p + a + b + c, Y + d);
+    x.arc(R - r, Y + r, r, -Math.PI / 2 + t, -t);
+    x.bezierCurveTo(R, Y + p - a - b, R, Y + p - a, R, Y + p);
+    x.lineTo(R, B - p);
+    x.bezierCurveTo(R, B - p + a, R, B - p + a + b, R - d, B - p + a + b + c);
+    x.arc(R - r, B - r, r, t, Math.PI / 2 - t);
+    x.bezierCurveTo(R - p + a + b, B, R - p + a, B, R - p, B);
+    x.lineTo(X + p, B);
+    x.bezierCurveTo(X + p - a, B, X + p - a - b, B, X + p - a - b - c, B - d);
+    x.arc(X + r, B - r, r, Math.PI / 2 + t, Math.PI - t);
+    x.bezierCurveTo(X, B - p + a + b, X, B - p + a, X, B - p);
+    x.lineTo(X, Y + p);
+    x.bezierCurveTo(X, Y + p - a, X, Y + p - a - b, X + d, Y + p - a - b - c);
+    x.arc(X + r, Y + r, r, Math.PI + t, 3 * Math.PI / 2 - t);
+    x.bezierCurveTo(X + p - a - b, Y, X + p - a, Y, X + p, Y);
+    x.closePath();
+  }
+
+  hsl(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex) || ['', 'dfafa1'];
+    const n = parseInt(m[1], 16);
+    const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+    let h = 0, s = 0;
+    if (mx !== mn) {
+      const dd = mx - mn;
+      s = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn);
+      h = mx === r ? (g - b) / dd + (g < b ? 6 : 0) : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
+      h *= 60;
+    }
+    return [h, s * 100, l * 100];
+  }
+
+  renderIcon(S) {
+    const P = this.props || {}, st = this.state;
+    if (st.kind === 'folder') return this.renderFolder(S);
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = S;
+    const x = cv.getContext('2d');
+    const shape = S * 0.8;
+    const off = (S - shape) / 2, cx = S / 2, cy = S / 2;
+    const sm = 0.6;
+    let r = 0.2251 * shape * (st.edgeRoundness ?? 1);
+    r = Math.min(r, shape / 2 / (1 + sm) - 0.5);
+    const g = Math.min(1, Math.max(0, st.glassOpacity ?? 0.68));
+    const path = () => this.squircle(x, off, off, shape, shape, r, sm);
+
+    // system-style drop shadow (only if the shape leaves margin for it)
+    if (off > S * 0.01) {
+      x.save();
+      x.shadowColor = 'rgba(0,0,0,.30)';
+      x.shadowBlur = S * 0.02;
+      x.shadowOffsetY = S * 0.009;
+      path(); x.fillStyle = '#000'; x.fill();
+      x.restore();
+    }
+
+    // base tint gradient (hue-shifted)
+    const [h0, s0, l0] = this.hsl(st.tint);
+    const hh = ((h0 + (st.hueShift ?? 0)) % 360 + 360) % 360;
+    let gr = x.createLinearGradient(0, off, 0, off + shape);
+    gr.addColorStop(0, 'hsl(' + hh + ' ' + Math.min(100, s0 + 6) + '% ' + Math.min(96, l0 + 10) + '%)');
+    gr.addColorStop(1, 'hsl(' + ((hh + 10) % 360) + ' ' + Math.min(100, s0 + 16) + '% ' + Math.max(8, l0 - 15) + '%)');
+    path(); x.fillStyle = gr; x.fill();
+
+    x.save();
+    path(); x.clip();
+
+    // content
+    if (st.appSource === 'image' && this.img) {
+      const iw = this.img.width, ih = this.img.height;
+      const sc = Math.max(shape / iw, shape / ih) * (st.imgScale ?? 1);
+      x.drawImage(this.img, cx - iw * sc / 2, cy - ih * sc / 2, iw * sc, ih * sc);
+    } else if (st.appSource === 'abstract') {
+      this.drawAbstract(x, off, shape);
+    } else if (st.glyph) {
+      x.save();
+      const F = shape * st.glyphScale;
+      const font = '600 ' + F + 'px Poppins, "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
+      const bb = this.glyphBounds(st.glyph, F, font);
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = font;
+      x.shadowColor = 'rgba(0,0,0,.28)';
+      x.shadowBlur = shape * 0.045;
+      x.shadowOffsetY = shape * 0.02;
+      x.fillStyle = st.glyphColor;
+      x.fillText(st.glyph, cx + bb.dx, cy + bb.dy);
+      x.restore();
+    }
+
+    // ---- liquid glass ----
+    // ambient top light
+    gr = x.createLinearGradient(0, off, 0, off + shape * 0.6);
+    gr.addColorStop(0, 'rgba(255,255,255,' + 0.26 * g + ')');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(off, off, shape, shape * 0.6);
+    // curved specular dome
+    x.beginPath();
+    x.ellipse(cx, off - shape * 0.30, shape * 0.80, shape * 0.62, 0, 0, Math.PI * 2);
+    gr = x.createLinearGradient(0, off, 0, off + shape * 0.40);
+    gr.addColorStop(0, 'rgba(255,255,255,' + 0.32 * g + ')');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fill();
+    // bottom depth
+    gr = x.createLinearGradient(0, off + shape * 0.6, 0, off + shape);
+    gr.addColorStop(0, 'rgba(0,0,0,0)');
+    gr.addColorStop(1, 'rgba(0,0,0,' + 0.20 * g + ')');
+    x.fillStyle = gr; x.fillRect(off, off + shape * 0.6, shape, shape * 0.4);
+    // refracted light at the bottom edge
+    gr = x.createLinearGradient(0, off + shape * 0.9, 0, off + shape);
+    gr.addColorStop(0, 'rgba(255,255,255,0)');
+    gr.addColorStop(1, 'rgba(255,255,255,' + 0.28 * g + ')');
+    x.fillStyle = gr; x.fillRect(off, off + shape * 0.88, shape, shape * 0.12);
+    // rim light
+    gr = x.createLinearGradient(0, off, 0, off + shape);
+    gr.addColorStop(0, 'rgba(255,255,255,' + 0.9 * g + ')');
+    gr.addColorStop(0.25, 'rgba(255,255,255,' + 0.16 * g + ')');
+    gr.addColorStop(0.8, 'rgba(255,255,255,' + 0.12 * g + ')');
+    gr.addColorStop(1, 'rgba(255,255,255,' + 0.55 * g + ')');
+    path();
+    x.strokeStyle = gr;
+    x.lineWidth = Math.max(1, shape * 0.02);
+    x.stroke();
+    x.restore();
+    return cv;
+  }
+
+  redraw() {
+    if (!this.cv) return;
+    const jobs = [['main', 1024], ['s128', 256], ['s64', 128], ['s32', 64], ['s16', 32]];
+    let drew = false;
+    for (const [id, sz] of jobs) {
+      const el = this.cv[id];
+      if (!el || !el.isConnected) continue;
+      try {
+        if (id === 'main') { const hh = this.state.kind === 'folder' ? 860 : 1024; if (el.height !== hh) el.height = hh; }
+        const c2 = el.getContext('2d');
+        if (id === 'main' && this.state.kind === 'folder') {
+          c2.clearRect(0, 0, el.width, el.height);
+          if (this.state.fMode === 'premade') {
+            const ppc = this.premCfg(this.state.premade);
+            if (ppc) this.drawFolder(c2, el.width, el.height, ppc, { margin: 0.05 });
+          } else {
+            this.drawFolder(c2, el.width, el.height, this.folderCfg(), { margin: 0.05 });
+          }
+        } else {
+          const ic = this.renderIcon(sz);
+          c2.clearRect(0, 0, el.width, el.height);
+          c2.drawImage(ic, 0, 0);
+        }
+        drew = true;
+      } catch (err) {
+        console.warn('icon redraw failed for ' + id, err);
+      }
+    }
+    if (this.state.kind === 'folder') this.drawThumbs();
+    if (drew) this._painted = true;
+  }
+
+  pngBlob(size) {
+    return new Promise(res => this.renderIcon(size).toBlob(res, 'image/png'));
+  }
+
+  // inside the artifact the runtime turns a plain <a download> click into its save prompt (only some extensions allowed, .icns is not one, so the icon ships in a .zip)
+  async download(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+    return true;
+  }
+
+  zipStore(files) {
+    const T = this._crcT || (this._crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })());
+    const crc = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const enc = new TextEncoder(), parts = [], central = [];
+    const nw = new Date(), dT = (nw.getHours() << 11) | (nw.getMinutes() << 5) | (nw.getSeconds() >> 1), dD = ((nw.getFullYear() - 1980) << 9) | ((nw.getMonth() + 1) << 5) | nw.getDate();
+    let ofs = 0;
+    for (const f of files) {
+      const nm = enc.encode(f.name), cr = crc(f.data), n = f.data.length;
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, dT, true); lh.setUint16(12, dD, true); lh.setUint32(14, cr, true); lh.setUint32(18, n, true); lh.setUint32(22, n, true);
+      lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), nm, f.data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, dT, true); ch.setUint16(14, dD, true); ch.setUint32(16, cr, true); ch.setUint32(20, n, true); ch.setUint32(24, n, true);
+      ch.setUint16(28, nm.length, true); ch.setUint32(42, ofs, true);
+      central.push(new Uint8Array(ch.buffer), nm);
+      ofs += 30 + nm.length + n;
+    }
+    const csize = central.reduce((a, b) => a + b.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, csize, true); end.setUint32(16, ofs, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+  }
+
+  safeName() { return (this.state.fileName || 'tahoe-icon').replace(/[^\w.-]+/g, '-'); }
+
+  async doPng() {
+    await this.download(await this.pngBlob(1024), this.safeName() + '.png');
+  }
+
+  async doIco() {
+    const sizes = [16, 24, 32, 48, 64, 128, 256];
+    const bufs = await Promise.all(sizes.map(async s => (await this.pngBlob(s)).arrayBuffer()));
+    const datas = await Promise.all(bufs);
+    const total = 6 + 16 * sizes.length + datas.reduce((n, b) => n + b.byteLength, 0);
+    const out = new ArrayBuffer(total);
+    const dv = new DataView(out);
+    const u8 = new Uint8Array(out);
+    dv.setUint16(0, 0, true); dv.setUint16(2, 1, true); dv.setUint16(4, sizes.length, true);
+    let dir = 6, ofs = 6 + 16 * sizes.length;
+    sizes.forEach((s, i) => {
+      const len = datas[i].byteLength;
+      dv.setUint8(dir, s === 256 ? 0 : s);
+      dv.setUint8(dir + 1, s === 256 ? 0 : s);
+      dv.setUint8(dir + 2, 0); dv.setUint8(dir + 3, 0);
+      dv.setUint16(dir + 4, 1, true); dv.setUint16(dir + 6, 32, true);
+      dv.setUint32(dir + 8, len, true); dv.setUint32(dir + 12, ofs, true);
+      u8.set(new Uint8Array(datas[i]), ofs);
+      dir += 16; ofs += len;
+    });
+    this.download(new Blob([out], { type: 'image/x-icon' }), this.safeName() + '.ico');
+  }
+
+  async doIcns() {
+    const entries = [
+      ['icp4', 16], ['icp5', 32], ['icp6', 64], ['ic07', 128],
+      ['ic08', 256], ['ic09', 512], ['ic10', 1024],
+      ['ic11', 32], ['ic12', 64], ['ic13', 256], ['ic14', 512]
+    ];
+    const datas = await Promise.all(entries.map(async ([, s]) => (await this.pngBlob(s)).arrayBuffer()));
+    const total = 8 + datas.reduce((n, b) => n + 8 + b.byteLength, 0);
+    const out = new ArrayBuffer(total);
+    const dv = new DataView(out);
+    const u8 = new Uint8Array(out);
+    const put4 = (o, str) => { for (let i = 0; i < 4; i++) u8[o + i] = str.charCodeAt(i); };
+    put4(0, 'icns'); dv.setUint32(4, total, false);
+    let ofs = 8;
+    entries.forEach(([tag], i) => {
+      const len = 8 + datas[i].byteLength;
+      put4(ofs, tag); dv.setUint32(ofs + 4, len, false);
+      u8.set(new Uint8Array(datas[i]), ofs + 8);
+      ofs += len;
+    });
+    const nm = this.safeName();
+    const inArtifact = window.parent !== window;
+    if (!inArtifact) { await this.download(new Blob([out], { type: 'image/icns' }), nm + '.icns'); return; }
+    await this.download(this.zipStore([{ name: nm + '.icns', data: new Uint8Array(out) }]), nm + '.zip');
+    this.flash('saved ' + nm + '.zip. unzip it to get ' + nm + '.icns.');
+  }
+
+  hexOf(h, s, l) {
+    s /= 100; l /= 100;
+    const a = s * Math.min(l, 1 - l);
+    const f = n => {
+      const k = (n + h / 30) % 12;
+      const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return Math.round(255 * c).toString(16).padStart(2, '0');
+    };
+    return '#' + f(0) + f(8) + f(4);
+  }
+
+  autoBackHex(front) {
+    const [h, s, l] = this.hsl(front);
+    return this.hexOf(h, s, Math.max(0, l - 10));
+  }
+
+  flash(msg) {
+    this.setState({ toast: msg });
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => this.setState({ toast: '' }), 5000);
+  }
+
+  renderVals() {
+    const st = this.state;
+    const S = () => this.state;
+    this.cv = this.cv || {};
+    const isFolder = st.kind === 'folder';
+    const on = (c, base) => c ? base + ' on' : base;
+    const GOLD = '#DFBA52';
+    const PATTERNS = [['none', 'plain'], ['bigdots', 'big dots'], ['dots', 'dots'], ['hearts', 'hearts'], ['stars', 'stars'], ['vstripes', 'stripes'], ['hstripes', 'bands'],
+      ['checker', 'checker'], ['waves', 'waves'], ['zigzag', 'zigzag'], ['diamonds', 'diamonds'], ['flowers', 'flowers'], ['confetti', 'confetti'], ['cornerstars', 'stars corner']];
+    const FSW = ['#872549', '#EEBACF', '#A8BBA2', '#E0BA52', '#2B2B2B', '#9AC4E3', '#EDE0D0', '#862820', '#C95E5E', '#9B9B49', '#E48FAF', '#397F89', '#E4776A', '#E08F40', '#652E5C', '#304CA3', '#FFFFFF'];
+    const PCS = [GOLD, '#FFFFFF', '#EB3B8C', '#8F1414', '#1E1B1A', '#9AC4E3', '#397F89', '#E4776A'];
+    const eq = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+    const pick = a => a[(Math.random() * a.length) | 0];
+
+    const h = this._h || (this._h = {
+      setKindFolder: () => this.setState({ kind: 'folder', fileName: S().fileName === 'tahoe-icon' ? 'folder-icon' : S().fileName }),
+      setKindApp: () => this.setState({ kind: 'app', fileName: S().fileName === 'folder-icon' ? 'tahoe-icon' : S().fileName }),
+      onModeSel: e => this.setState({ fMode: e.target.value }),
+      setModePremade: () => this.setState({ fMode: 'premade' }),
+      toggleMode: () => this.setState({ fMode: this.state.fMode === 'premade' ? 'custom' : 'premade' }),
+      setModeCustom: () => this.setState({ fMode: 'custom' }),
+      setLight: () => this.setState({ dark: false }),
+      setDark: () => this.setState({ dark: true }),
+      onFileName: e => this.setState({ fileName: e.target.value }),
+      regCanvas: el => { if (el && el.dataset) { this.cv[el.dataset.id] = el; this.schedule(); } },
+      exportIcns: () => this.doIcns(),
+      exportIco: () => this.doIco(),
+      exportPng: () => this.doPng(),
+      copyImage: async () => {
+        try {
+          const blob = await this.pngBlob(1024);
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          this.flash('copied. in the info window, click the small icon at the top left and press ⌘V.');
+        } catch (err) {
+          this.flash("this browser blocked copying. use download .icns instead (drag it onto the small icon).");
+        }
+      },
+      surprise: () => {
+        if (S().kind === 'folder' && S().fMode === 'premade') {
+          this.setState({ premade: pick(window.PREMADE_LIST || [{ id: 'heart' }]).id });
+        } else if (S().kind === 'folder') {
+          const bg = pick(FSW);
+          this.fimg = this.fimg;
+          this.setState({
+            fColor: bg, fBack: null, fPattern: pick(PATTERNS)[0], fPc: pick(PCS.filter(c => !eq(c, bg))), fPc2: null, fPcs: null, fScale: 1
+          });
+        } else {
+          this.setState({ tint: pick(['#007AFF', '#A550A7', '#F74F9E', '#FF5257', '#F7821B', '#FFC600', '#62BA46', '#989898']), hueShift: ((Math.random() * 60) | 0) - 30, seed: (Math.random() * 1e9) | 0 });
+        }
+      },
+      resetAll: () => {
+        if (S().kind === 'folder') {
+          if (S().fMode === 'premade') this.setState({ premade: ((window.PREMADE_LIST || [])[0] || {}).id });
+          else this.setState({ fColor: '#F2CCDA', fBack: null, fPattern: 'none', fPc: GOLD, fPc2: null, fPcs: null, fScale: 1, fStickerMode: 'none', fGlyph: '', fGlyphScale: 0.5, fGlyphColor: '#FFFFFF', fHasImage: false });
+        }
+        else { this.img = null; this.setState({ appSource: 'glyph', glyph: '🌂', glyphScale: 0.5, glyphColor: '#FFFFFF', tint: '#007AFF', hasImage: false, hueShift: -6, glassOpacity: 0.68, edgeRoundness: 1, imgScale: 1 }); }
+      },
+
+      // ---- folder
+      onFColor: e => this.setState({ fColor: e.target.value }),
+      fBackAuto: () => this.setState({ fBack: null }),
+      fBackCustom: () => this.setState({ fBack: S().fBack || this.autoBackHex(S().fColor) }),
+      onFBack: e => this.setState({ fBack: e.target.value }),
+      onFPc: e => this.setState({ fPc: e.target.value }),
+      onFScale: e => this.setState({ fScale: +e.target.value }),
+      setFNone: () => this.setState({ fStickerMode: 'none' }),
+      setFEmoji: () => this.setState({ fStickerMode: 'emoji' }),
+      setFImage: () => this.setState({ fStickerMode: 'image' }),
+      onFGlyph: e => this.setState({ fGlyph: e.target.value, fStickerMode: 'emoji' }),
+      onFGlyphScale: e => this.setState({ fGlyphScale: +e.target.value }),
+      onFImgScale: e => this.setState({ fImgScale: +e.target.value }),
+      onFFile: e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          const im = new Image();
+          im.onload = () => { this.fimg = im; this.setState({ fHasImage: true, fStickerMode: 'image' }); };
+          im.src = rd.result;
+        };
+        rd.readAsDataURL(f);
+        e.target.value = '';
+      },
+
+      // ---- app icon
+      setSrcGlyph: () => this.setState({ appSource: 'glyph' }),
+      setSrcAbstract: () => this.setState({ appSource: 'abstract' }),
+      setSrcImage: () => this.setState({ appSource: 'image' }),
+      onGlyph: e => this.setState({ glyph: e.target.value }),
+      onGlyphScale: e => this.setState({ glyphScale: +e.target.value }),
+      onTint: e => this.setState({ tint: e.target.value }),
+      onFile: e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          const im = new Image();
+          im.onload = () => { this.img = im; this.setState({ hasImage: true, appSource: 'image' }); };
+          im.src = rd.result;
+        };
+        rd.readAsDataURL(f);
+        e.target.value = '';
+      },
+      onHueShift: e => this.setState({ hueShift: +e.target.value }),
+      onGlassOpacity: e => this.setState({ glassOpacity: +e.target.value }),
+      onEdgeRoundness: e => this.setState({ edgeRoundness: +e.target.value }),
+      onImgScale: e => this.setState({ imgScale: +e.target.value }),
+      shuffle: () => this.setState({ seed: (Math.random() * 1e9) | 0 }),
+      onAbstractCount: e => this.setState({ abstractCount: +e.target.value }),
+      onSoftness: e => this.setState({ softness: +e.target.value })
+    });
+
+    // ---- folder lists
+    const fSwatches = FSW.map(c => ({ color: c, cls: on(eq(c, st.fColor), 'sw'), on: () => this.setState({ fColor: c, fBack: null }) }));
+    const pcSwatches = PCS.map(c => ({ color: c, cls: on(eq(c, st.fPc), 'sw'), on: () => this.setState({ fPc: c }) }));
+    const patterns = PATTERNS.map(([id, label]) => ({
+      label, cid: 'pat-' + id, cls: on(st.fPattern === id, 'tile'),
+      on: () => this.setState({ fPattern: id, fPc: GOLD, fPc2: null, fPcs: null })
+    }));
+    const premades = (window.PREMADE_LIST || []).map(m => ({
+      name: m.name, cid: 'pre-' + m.id, cls: on(st.premade === m.id, 'tile'), on: () => this.setState({ premade: m.id })
+    }));
+    const setSticker = g => () => { this.setState({ fGlyph: g, fStickerMode: 'emoji' }); };
+    const fStickers = [{ g: '♥', val: 'heartface', color: '#EB3B8C', title: 'heart with eyes' }, { g: '•ˣ•', val: 'face', color: '#333333', title: 'quiet face' }]
+      .concat(['⭐', '🌸', '🍄', '🎵', '✈️', '💼', '🏠', '📷', '🔥', '📁'].map(g => ({ g, val: g, color: 'inherit', title: g })))
+      .map(q => ({ g: q.g, color: q.color, title: q.title, cls: on(st.fGlyph === q.val, 'emo'), on: setSticker(q.val) }));
+    const isCustomGlyph = st.fGlyph === 'heartface' || st.fGlyph === 'face';
+    const fIsText = !isCustomGlyph && /^[\x20-\x7E]+$/.test(st.fGlyph || '');
+    const fTextColors = ['#FFFFFF', '#1C1C1E', '#F2E1D0', '#EB3B8C'].map(c => ({ color: c, cls: on(eq(c, st.fGlyphColor), 'sw'), on: () => this.setState({ fGlyphColor: c }) }));
+    const patName = (PATTERNS.find(p => p[0] === st.fPattern) || ['', 'custom'])[1];
+
+    // ---- app lists
+    const swatches = ['#007AFF', '#A550A7', '#F74F9E', '#FF5257', '#F7821B', '#FFC600', '#62BA46', '#989898']
+      .map(c => ({ color: c, cls: on(eq(c, st.tint), 'sw'), on: () => this.setState({ tint: c }) }));
+    const glyphColors = ['#FFFFFF', '#1C1C1E', '#F2E1D0']
+      .map(c => ({ color: c, cls: on(eq(c, st.glyphColor), 'sw'), on: () => this.setState({ glyphColor: c }) }));
+    const quickGlyphs = ['💗', '⭐', '🌸', '🍄', '🎵', '✈️', '💼', '🏠', '📷', '🔥']
+      .map(g => ({ g, cls: on(g === st.glyph, 'emo'), on: () => this.setState({ glyph: g, appSource: 'glyph' }) }));
+
+    const dk = st.dark;
+    return {
+      fMode: st.fMode, isApp: !isFolder, isFolder, fIsPremade: st.fMode === 'premade', fIsCustom: st.fMode === 'custom',
+      modePremadeCls: on(st.fMode === 'premade', ''), modeCustomCls: on(st.fMode === 'custom', ''), mainAspect: isFolder ? '1024 / 860' : '1 / 1',
+      folderTabCls: on(isFolder, ''), appTabCls: on(!isFolder, ''),
+      lightCls: on(!dk, ''), darkCls: on(dk, ''),
+      boardBg: dk ? '#232324' : '#F7F6F5',
+      boardDots: dk ? 'radial-gradient(circle, rgba(255,255,255,.13) 1px, transparent 1.4px)' : 'radial-gradient(circle, rgba(0,0,0,.14) 1px, transparent 1.4px)',
+      labelFg: dk ? 'rgba(255,255,255,.55)' : 'var(--grey-500)',
+      fileName: st.fileName,
+      hasToast: !!st.toast, toast: st.toast,
+      applyTitle: isFolder ? 'put it on a folder' : 'put it on an app',
+      applyTarget: isFolder ? 'the folder' : 'the app',
+
+      // folder
+      premadeCount: premades.length, premades, fSwatches, patterns, pcSwatches, fStickers, fTextColors,
+      fColor: st.fColor, fPc: st.fPc, fScale: st.fScale, fScalePct: Math.round(st.fScale * 100) + '%',
+      backAutoCls: on(!st.fBack, ''), backCustomCls: on(!!st.fBack, ''),
+      fBackIsCustom: !!st.fBack, fBackHex: st.fBack || this.autoBackHex(st.fColor),
+      patternName: patName, hasPattern: st.fPattern !== 'none',
+      stNoneCls: on(st.fStickerMode === 'none', ''), stEmojiCls: on(st.fStickerMode === 'emoji', ''), stImageCls: on(st.fStickerMode === 'image', ''),
+      fIsEmoji: st.fStickerMode === 'emoji', fIsImage: st.fStickerMode === 'image', fIsText,
+      fGlyphInput: isCustomGlyph ? '' : st.fGlyph,
+      fGlyphScale: st.fGlyphScale, fGlyphScalePct: Math.round(st.fGlyphScale * 100) + '%',
+      fHasImage: st.fHasImage, fImageLabel: st.fHasImage ? 'choose a different image…' : 'choose an image…',
+      fImgScale: st.fImgScale, fImgScalePct: Math.round(st.fImgScale * 100) + '%',
+
+      // app
+      srcGlyphCls: on(st.appSource === 'glyph', ''), srcAbstractCls: on(st.appSource === 'abstract', ''), srcImageCls: on(st.appSource === 'image', ''),
+      isGlyphMode: st.appSource === 'glyph', isAbstractMode: st.appSource === 'abstract', isImageMode: st.appSource === 'image',
+      quickGlyphs, glyph: st.glyph, glyphScale: st.glyphScale, glyphScalePct: Math.round(st.glyphScale * 100) + '%', glyphColors,
+      abstractCount: st.abstractCount, abstractCountLbl: st.abstractCount + ' shapes',
+      softness: st.softness, softnessLbl: Math.round(st.softness * 100) + '%',
+      hasImage: st.hasImage, imageLabel: st.hasImage ? 'choose a different image…' : 'choose an image…',
+      imgScale: st.imgScale, imgScalePct: Math.round(st.imgScale * 100) + '%',
+      swatches, tint: st.tint,
+      hueShift: st.hueShift, hueShiftLbl: (st.hueShift > 0 ? '+' : '') + st.hueShift + '°',
+      glassOpacity: st.glassOpacity, glassOpacityLbl: Math.round(st.glassOpacity * 100) + '%',
+      edgeRoundness: st.edgeRoundness, edgeRoundnessLbl: Math.round(st.edgeRoundness * 100) + '%',
+      ...h
+    };
+  }
+}
+</script><script>
+const C=new Component(); C.cv={}; 
+const TPL=document.getElementById('tpl').textContent;
+function look(path,sc){ const parts=path.trim().split('.'); let v=sc[parts[0]]; for(let i=1;i<parts.length&&v!=null;i++) v=v[parts[i]]; return v; }
+function holeVal(str,sc){ const m=str.match(/^\s*\{\{\s*([\w.]+)\s*\}\}\s*$/); if(m) return look(m[1],sc); return str.replace(/\{\{\s*([\w.]+)\s*\}\}/g,(_,p)=>{const v=look(p,sc);return v==null?'':v;}); }
+function expand(node,sc,out){
+  if(node.nodeType===3){ out.appendChild(document.createTextNode(holeVal(node.textContent,sc)==null?'':String(holeVal(node.textContent,sc)))); return; }
+  if(node.nodeType!==1) return;
+  const tag=node.tagName.toLowerCase();
+  if(tag==='sc-if'){ const v=holeVal(node.getAttribute('value'),sc); if(v) for(const c of node.childNodes) expand(c,sc,out); return; }
+  if(tag==='sc-for'){ const list=holeVal(node.getAttribute('list'),sc)||[]; const as=node.getAttribute('as'); for(const it of list){ const s2=Object.assign({},sc,{[as]:it}); for(const c of node.childNodes) expand(c,s2,out);} return; }
+  const el=document.createElement(tag);
+  for(const a of node.attributes){ const n=a.name; if(n.startsWith('hint-')) continue; const raw=a.value;
+    if(/^\s*\{\{[^}]+\}\}\s*$/.test(raw) && (n==='ref'||/^on/i.test(n))){ const f=holeVal(raw,sc); if(n==='ref'){ if(f) el._ref=f; } else if(typeof f==='function'){ const ev=n.slice(2).toLowerCase(); el.addEventListener(ev==='change'?'change':ev,f); } continue; }
+    let v=holeVal(raw,sc); if(v===false||v==null) continue; try{ el.setAttribute(n,String(v)); }catch(e){}
+    if(n==='value') el.value=v;
+  }
+  for(const c of node.childNodes) expand(c,sc,el);
+  out.appendChild(el);
+}
+C.schedule=function(){}; 
+function render(){
+  const vals=C.renderVals();
+  const root=document.getElementById('root');
+  const scroll=root.querySelector('.right')?root.querySelector('.right').scrollTop:0;
+  const d=document.createElement('div'); d.innerHTML=TPL;
+  const frag=document.createElement('div');
+  for(const c of d.childNodes) expand(c,vals,frag);
+  root.replaceChildren(...frag.childNodes);
+  root.querySelectorAll('[data-id]').forEach(el=>{ if(el._ref) el._ref(el); });
+  C.cv={}; root.querySelectorAll('canvas[data-id]').forEach(el=>{ C.cv[el.dataset.id]=el; });
+  try{ C.componentDidUpdate(); }catch(e){ console.error(e); document.title='ERR '+e.message; }
+}
+C._r=()=>{ clearTimeout(C._t); C._t=setTimeout(render,0); };
+render(); try{ C.componentDidMount&&C.componentDidMount(); }catch(e){ console.error(e); }
+window.C=C; window.render=render;
+</script></body></html>

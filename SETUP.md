@@ -33,3 +33,7 @@ Any static host works the same way (Netlify, Cloudflare Pages, your own server):
 - A current browser (Safari, Chrome, Firefox or Edge).
 - macOS to apply the icons. The `.icns` holds every size from 16 to 1024 px, including retina.
 - An internet connection only for the Poppins font; without it the page falls back to a system font.
+
+---
+
+© 2026 [pelamarela](https://vibe.pelamarela.com), powered by AI - made with 🤍

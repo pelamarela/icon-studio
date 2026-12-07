@@ -1,0 +1,30 @@
+icon studio
+© 2026 pelamarela (https://vibe.pelamarela.com)
+
+Except where noted below, this work (the app, its design and its code) is
+licensed under the Creative Commons Attribution-NonCommercial 4.0
+International License (CC BY-NC 4.0).
+
+You are free to:
+  - Share: copy and redistribute the material in any medium or format.
+  - Adapt: remix, transform and build upon the material.
+
+Under the following terms:
+  - Attribution: you must give appropriate credit to pelamarela, provide a
+    link to the license, and indicate if changes were made.
+  - NonCommercial: you may not use the material for commercial purposes.
+
+Full legal code: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+Summary:         https://creativecommons.org/licenses/by-nc/4.0/
+
+Third-party images (not covered by this license)
+-------------------------------------------------
+Some of the premade looks in premades.js are made from images found on
+Pinterest. They belong to their original creators. pelamarela does not own
+them and cannot license them; they are included for personal,
+non-commercial use only. If you own one of these images and want it
+removed, open an issue at https://github.com/pelamarela/icon-studio/issues.
+
+The Poppins font is licensed separately under the SIL Open Font License.
+macOS is a trademark of Apple Inc. This project is not affiliated with or
+endorsed by Apple.
